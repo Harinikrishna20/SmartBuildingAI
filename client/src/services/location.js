@@ -10,6 +10,18 @@ const explainGeolocationError = (error) => {
   return 'Unable to get your location. Check GPS settings and try again.'
 }
 
+const isPositionUnavailable = (error) =>
+  error?.code === 2 || /unavailable/i.test(error?.message || '')
+
+async function getPosition(getCurrentPosition) {
+  try {
+    return await getCurrentPosition(true)
+  } catch (error) {
+    if (!isPositionUnavailable(error)) throw error
+    return getCurrentPosition(false)
+  }
+}
+
 export async function getCurrentCoordinates() {
   try {
     if (Capacitor.isNativePlatform()) {
@@ -21,19 +33,20 @@ export async function getCurrentCoordinates() {
         throw new Error(permissionError)
       }
 
-      const position = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 })
+      const position = await getPosition((enableHighAccuracy) =>
+        Geolocation.getCurrentPosition({ enableHighAccuracy, timeout: 15000 }))
       return { latitude: position.coords.latitude, longitude: position.coords.longitude }
     }
 
     if (!navigator.geolocation) throw new Error('Location is not supported by this device or browser.')
 
-    const position = await new Promise((resolve, reject) => {
+    const position = await getPosition((enableHighAccuracy) => new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, {
-        enableHighAccuracy: true,
+        enableHighAccuracy,
         timeout: 15000,
         maximumAge: 0,
       })
-    })
+    }))
     return { latitude: position.coords.latitude, longitude: position.coords.longitude }
   } catch (error) {
     throw new Error(error.message === permissionError ? permissionError : explainGeolocationError(error))
