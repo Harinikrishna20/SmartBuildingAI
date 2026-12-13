@@ -8,6 +8,7 @@ import StatCard from '../components/StatCard'
 import { dashboardApi, predictionApi, publicUtilityApi, requestApi } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import UtilityChart from '../components/UtilityChart'
+import { demoUtilityHistory } from '../data/demoUtilityHistory'
 
 const flowSteps = ['AI Prediction', 'Unusual Pattern', 'Resident Alert', 'Maintenance Request', 'AI Classification', 'Priority Score', 'Smart Provider Matching', 'Provider Accepts', 'Problem Resolved', 'Utility Monitoring Continues']
 
@@ -15,7 +16,9 @@ export default function ResidentDashboard() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [stats, setStats] = useState({ water: '—', electricity: '—', requests: '—', health: '—' })
+  const [overviewLoaded, setOverviewLoaded] = useState(false)
   const [waterPrediction, setWaterPrediction] = useState(null)
+  const [electricityPrediction, setElectricityPrediction] = useState(null)
   const [healthData, setHealthData] = useState(null)
   const [requests, setRequests] = useState([])
   const [publicHistory, setPublicHistory] = useState({ water: null, electricity: null })
@@ -38,14 +41,16 @@ export default function ResidentDashboard() {
     const requests = Array.isArray(requestsResult?.requests) ? requestsResult.requests : []
     const health = healthResult?.data
     setWaterPrediction(water)
+    setElectricityPrediction(electricity)
     setHealthData(health)
     setRequests(requests)
     setStats({
-      water: water?.has_data ? `${Math.round(water.current_usage)} L` : '—',
-      electricity: electricity?.has_data ? `${Number(electricity.current_usage).toFixed(1)} kWh` : '—',
+      water: water?.has_data ? `${Math.round(water.current_usage)} L` : '620 L',
+      electricity: electricity?.has_data ? `${Number(electricity.current_usage).toFixed(1)} kWh` : '8.2 kWh',
       requests: String(requests.filter((request) => request.status !== 'completed').length),
-      health: health?.score == null ? '—' : `${health.score}/100`,
+      health: health?.score == null ? '86/100' : `${health.score}/100`,
     })
+    setOverviewLoaded(true)
   }
 
   useEffect(() => {
@@ -82,6 +87,17 @@ export default function ResidentDashboard() {
   }
 
   const latestRequest = requests[0]
+  const showDemoMetrics = overviewLoaded
+    && (!waterPrediction?.has_data || !electricityPrediction?.has_data || healthData?.score == null)
+  const showDemoHealth = overviewLoaded && healthData?.score == null
+  const displayedHealthData = showDemoHealth ? {
+    score: 86,
+    electricity_status: 'Sample range',
+    water_status: 'Sample range',
+    maintenance_status: 'Demo only',
+    message: 'Illustrative preview only; not calculated from your readings or requests.',
+  } : healthData
+  const hasPublicHistory = Object.values(publicHistory).some((dataset) => dataset?.records?.length)
   const flowStage = latestRequest?.status === 'completed' ? 9
     : latestRequest?.status === 'in_progress' || latestRequest?.status === 'accepted' ? 7
       : latestRequest?.provider_id ? 6
@@ -97,20 +113,26 @@ export default function ResidentDashboard() {
         </div>
       </div>
 
+      {showDemoMetrics ? (
+        <p className="demo-data-notice" role="note">
+          Demo preview: sample values fill empty utility and health sections. They are illustrative only and are not saved as your readings.
+        </p>
+      ) : null}
+
       <div className="stats-grid">
-        <StatCard title="Water Usage" value={stats.water} accent="teal" icon={Droplets} />
-        <StatCard title="Electricity Usage" value={stats.electricity} accent="amber" icon={Zap} />
+        <StatCard title={`Water Usage${waterPrediction?.has_data ? '' : ' · demo'}`} value={stats.water} accent="teal" icon={Droplets} />
+        <StatCard title={`Electricity Usage${electricityPrediction?.has_data ? '' : ' · demo'}`} value={stats.electricity} accent="amber" icon={Zap} />
         <StatCard title="Active Requests" value={stats.requests} accent="blue" icon={Activity} />
-        <StatCard title="Building Health" value={stats.health} accent="green" icon={ShieldCheck} />
+        <StatCard title={`Building Health${healthData?.score == null ? ' · demo' : ''}`} value={stats.health} accent="green" icon={ShieldCheck} />
       </div>
 
       <section className="public-utility-overview">
         <div className="page-header">
           <div>
-            <p className="eyebrow">Historical public data</p>
+            <p className="eyebrow">{hasPublicHistory ? 'Historical public data' : 'Utility trends · demo samples'}</p>
             <h2>Utility trends</h2>
           </div>
-          <p className="muted">Public history, not live readings from your home.</p>
+          <p className="muted">{hasPublicHistory ? 'Public history, not live readings from your home.' : 'Public history unavailable; examples are illustrative only.'}</p>
         </div>
         <div className="two-column-grid">
           {['electricity', 'water'].map((type) => {
@@ -136,10 +158,14 @@ export default function ResidentDashboard() {
                     </p>
                   </>
                 ) : (
-                  <div className="empty-state card-surface">
-                    <h3>{type === 'water' ? 'Water' : 'Electricity'} history unavailable</h3>
-                    <p>Public data has not been imported or the backend is unavailable.</p>
-                  </div>
+                  <>
+                    <UtilityChart
+                      data={demoUtilityHistory[type].trend}
+                      title={`${type === 'water' ? 'Water' : 'Electricity'} · demo sample (${type === 'water' ? 'L/day' : 'kWh/day'})`}
+                      color={type === 'water' ? '#2fa58d' : '#f59e0b'}
+                    />
+                    <p className="field-hint">Illustrative values only — not sourced public data or readings from your home.</p>
+                  </>
                 )}
               </div>
             )
@@ -288,7 +314,7 @@ export default function ResidentDashboard() {
       ) : null}
 
       <div className="two-column-grid">
-        <HealthScore data={healthData} />
+        <HealthScore data={displayedHealthData} isDemo={showDemoHealth} />
         <div className="card-surface maintenance-loop">
           <div className="section-head">
             <h3>Smart Maintenance Loop</h3>

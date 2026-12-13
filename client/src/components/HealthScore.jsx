@@ -1,4 +1,4 @@
-export default function HealthScore({ data }) {
+export default function HealthScore({ data, isDemo = false }) {
   const metrics = [
     { label: 'Electricity', value: data?.electricity_status || 'Needs readings' },
     { label: 'Water', value: data?.water_status || 'Needs readings' },
@@ -14,7 +14,7 @@ export default function HealthScore({ data }) {
         </div>
       </div>
       <div className="health-details">
-        <h3>AI-assisted building health indicator</h3>
+        <h3>{isDemo ? 'Sample building health' : 'AI-assisted building health indicator'}</h3>
         <p className="muted">{data?.message || 'Status is based on recorded readings and requests, not a scientific certification.'}</p>
         <div className="metric-list">
           {metrics.map((metric) => (

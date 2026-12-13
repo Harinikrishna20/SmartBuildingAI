@@ -52,3 +52,27 @@ export async function getCurrentCoordinates() {
     throw new Error(error.message === permissionError ? permissionError : explainGeolocationError(error))
   }
 }
+
+export async function getAddressFromCoordinates({ latitude, longitude }) {
+  const query = new URLSearchParams({
+    format: 'jsonv2',
+    lat: String(latitude),
+    lon: String(longitude),
+    zoom: '18',
+    addressdetails: '1',
+  })
+  const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, {
+    headers: { 'Accept-Language': navigator.language || 'en' },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Address lookup failed (HTTP ${response.status}).`)
+  }
+
+  const result = await response.json()
+  if (!result.display_name) {
+    throw new Error('No street address was found for this location.')
+  }
+
+  return result.display_name
+}

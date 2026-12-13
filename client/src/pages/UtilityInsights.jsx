@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import PredictionCard from '../components/PredictionCard'
 import UtilityChart from '../components/UtilityChart'
 import { predictionApi, publicUtilityApi } from '../services/api'
+import { demoUtilityHistory } from '../data/demoUtilityHistory'
 
 export default function UtilityInsights() {
   const [searchParams] = useSearchParams()
@@ -141,17 +142,25 @@ export default function UtilityInsights() {
           ) : null}
         </>
       ) : (
-        <div className="empty-state card-surface">
-          <h3>No {tab} readings yet</h3>
-          <p>Insights will appear after utility readings are recorded for your account.</p>
-        </div>
+        <>
+          <UtilityChart
+            data={demoUtilityHistory[tab].personal}
+            title={`${tab === 'water' ? 'Water' : 'Electricity'} · demo readings (${tab === 'water' ? 'L/day' : 'kWh/day'})`}
+            color={tab === 'water' ? '#2fa58d' : '#f59e0b'}
+          />
+          <p className="demo-data-notice" role="note">
+            These example readings are for preview only. They are not from your home and are not saved to your account.
+          </p>
+        </>
       )}
 
       <section className="page-stack public-history-section">
         <div className="page-header">
           <div>
-            <p className="eyebrow">Historical public data</p>
-            <h2>{tab === 'water' ? 'City water consumption' : 'Household electricity consumption'}</h2>
+            <p className="eyebrow">{publicRecords.length ? 'Historical public data' : 'Demo trend'}</p>
+            <h2>{publicRecords.length
+              ? (tab === 'water' ? 'City water consumption' : 'Household electricity consumption')
+              : `${tab === 'water' ? 'Water' : 'Electricity'} · sample trend`}</h2>
           </div>
         </div>
         {publicRecords.length ? (
@@ -167,10 +176,16 @@ export default function UtilityInsights() {
             </p>
           </>
         ) : (
-          <div className="empty-state card-surface">
-            <h3>Public history has not been imported</h3>
-            <p>Import the attributed public datasets from the backend before displaying historical trends.</p>
-          </div>
+          <>
+            <UtilityChart
+              data={demoUtilityHistory[tab].trend}
+              title={`${tab === 'water' ? 'Water' : 'Electricity'} · illustrative sample (${tab === 'water' ? 'L/day' : 'kWh/day'})`}
+              color={tab === 'water' ? '#2fa58d' : '#f59e0b'}
+            />
+            <p className="demo-data-notice" role="note">
+              Public history is unavailable. This sample trend is illustrative only and is not public or household data.
+            </p>
+          </>
         )}
       </section>
     </div>

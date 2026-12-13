@@ -63,17 +63,17 @@ export default function Landing() {
 
             <div className="hero__meta">
               <div className="mini-trust">
-                <span className="trust-pill">Live</span>
-                Utility and maintenance overview
+                <span className="trust-pill">Demo</span>
+                Sample utility and maintenance overview
               </div>
               <div className="signal-grid">
                 <div>
-                  <span>Energy</span>
-                  <strong>+31%</strong>
+                  <span>Energy use</span>
+                  <strong>284 kWh</strong>
                 </div>
                 <div>
-                  <span>Risk</span>
-                  <strong>Low</strong>
+                  <span>Open requests</span>
+                  <strong>2</strong>
                 </div>
               </div>
             </div>
@@ -87,35 +87,35 @@ export default function Landing() {
                   <span />
                   <span />
                 </div>
-                <strong>AI Operations</strong>
+                <strong>Demo building · sample data</strong>
               </div>
 
               <div className="dashboard-hero-card">
                 <div>
-                  <span>System health</span>
-                  <strong>Awaiting data</strong>
+                  <span>Overall building health</span>
+                  <strong>92 / 100</strong>
                 </div>
-                <div className="ring-wrap">
+                <div className="ring-wrap" aria-label="Sample building health: 92 percent">
                   <div className="ring-ring" />
                 </div>
               </div>
 
               <div className="dashboard-grid">
                 <div className="mini-panel mini-panel--alert">
-                  <span>Water usage</span>
-                  <strong>No readings yet</strong>
+                  <span>Water · this month</span>
+                  <strong>3.2 kL</strong>
                 </div>
                 <div className="mini-panel">
-                  <span>Building health</span>
-                  <strong>Not calculated</strong>
+                  <span>Energy · this month</span>
+                  <strong>284 kWh</strong>
                 </div>
                 <div className="mini-panel mini-panel--wide">
                   <span>Utility trend</span>
-                  <strong>Waiting for readings</strong>
+                  <strong>8% lower than last month</strong>
                 </div>
                 <div className="mini-panel mini-panel--success">
-                  <span>Maintenance</span>
-                  <strong>No open requests</strong>
+                  <span>Maintenance · sample</span>
+                  <strong>2 open requests</strong>
                 </div>
               </div>
             </div>

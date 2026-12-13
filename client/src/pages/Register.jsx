@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Eye, EyeOff, Lock, Mail, MapPin, Phone, UserRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getCurrentCoordinates } from '../services/location'
+import { getAddressFromCoordinates, getCurrentCoordinates } from '../services/location'
 
 const categories = ['Electrician', 'Plumber', 'Appliance Repair', 'Carpenter', 'Cleaning', 'Other']
 
@@ -43,10 +43,21 @@ export default function Register() {
         ...prev,
         latitude: String(coordinates.latitude),
         longitude: String(coordinates.longitude),
-        location: prev.location || prev.workingLocation || 'Current location',
-        workingLocation: prev.workingLocation || 'Current location',
       }))
-      setLocationMessage('✓ Current location detected')
+      setLocationMessage('Current location detected. Looking up the street address...')
+      let address
+      try {
+        address = await getAddressFromCoordinates(coordinates)
+      } catch (error) {
+        setLocationMessage(`Couldn't look up the address: ${error.message} Enter it manually.`)
+        return
+      }
+      setFormData((prev) => ({
+        ...prev,
+        location: formData.role === 'resident' ? address : prev.location,
+        workingLocation: formData.role === 'provider' ? address : prev.workingLocation,
+      }))
+      setLocationMessage('✓ Address found. Check or edit it below.')
     } catch (error) {
       setLocationMessage(error.message)
     } finally {
@@ -86,6 +97,7 @@ export default function Register() {
           <div className="auth-card__header">
             <div className="brand-inline"><div className="brand-mark">AI</div><span>SmartBuilding AI</span></div>
             <h2>Create account</h2>
+            <p>Join your smarter, more connected community.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form auth-form--grid">
@@ -127,23 +139,18 @@ export default function Register() {
 
             {formData.role === 'resident' ? (
               <>
-                <div className="input-wrap full-span">
-                  <MapPin size={16} />
-                  <input name="location" value={formData.location} onChange={handleChange} placeholder="Location" required />
-                </div>
                 <div className="full-span">
                   <button type="button" className="secondary-btn" onClick={handleUseCurrentLocation} disabled={locating}>
                     <MapPin size={16} /> {locating ? 'Finding location...' : '📍 Use My Current Location'}
                   </button>
                 </div>
+                <div className="input-wrap full-span">
+                  <MapPin size={16} />
+                  <input name="location" value={formData.location} onChange={handleChange} placeholder="House / flat, street, area, city, pincode" aria-label="Full address" required />
+                </div>
                 <div className="full-span">
                   {locationMessage ? <p className="field-hint">{locationMessage}</p> : null}
-                  {formData.latitude && formData.longitude ? (
-                    <div className="coords-grid">
-                      <input readOnly value={formData.latitude} placeholder="Latitude" />
-                      <input readOnly value={formData.longitude} placeholder="Longitude" />
-                    </div>
-                  ) : null}
+                  <p className="field-hint">Address lookup shares your coordinates with <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
                 </div>
               </>
             ) : (
@@ -155,23 +162,18 @@ export default function Register() {
                     ))}
                   </select>
                 </div>
-                <div className="input-wrap">
-                  <MapPin size={16} />
-                  <input name="workingLocation" value={formData.workingLocation} onChange={handleChange} placeholder="Working Location" required />
-                </div>
                 <div className="full-span">
                   <button type="button" className="secondary-btn" onClick={handleUseCurrentLocation} disabled={locating}>
                     <MapPin size={16} /> {locating ? 'Finding location...' : '📍 Use My Current Location'}
                   </button>
                 </div>
+                <div className="input-wrap full-span">
+                  <MapPin size={16} />
+                  <input name="workingLocation" value={formData.workingLocation} onChange={handleChange} placeholder="Full work address" aria-label="Full work address" required />
+                </div>
                 <div className="full-span">
                   {locationMessage ? <p className="field-hint">{locationMessage}</p> : null}
-                  {formData.latitude && formData.longitude ? (
-                    <div className="coords-grid">
-                      <input readOnly value={formData.latitude} placeholder="Latitude" />
-                      <input readOnly value={formData.longitude} placeholder="Longitude" />
-                    </div>
-                  ) : null}
+                  <p className="field-hint">Address lookup shares your coordinates with <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
                 </div>
                 <div className="input-wrap input-wrap--select">
                   <select name="availability" value={formData.availability} onChange={handleChange}>

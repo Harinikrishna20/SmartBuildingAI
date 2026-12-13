@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, MapPinned } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { predictionApi, requestApi } from '../services/api'
-import { getCurrentCoordinates } from '../services/location'
+import { getAddressFromCoordinates, getCurrentCoordinates } from '../services/location'
 
 const issueOptions = ['Electrical Issue', 'Plumbing', 'Appliance Repair', 'Structural Damage', 'Other']
 
@@ -19,6 +19,7 @@ export default function ReportProblem() {
     longitude: '',
   })
   const [locationStatus, setLocationStatus] = useState('')
+  const [locating, setLocating] = useState(false)
   const [aiAnalysis, setAiAnalysis] = useState(null)
   const [analysisLoading, setAnalysisLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -44,27 +45,32 @@ export default function ReportProblem() {
   }
 
   const handleUseCurrentLocation = async () => {
-    setLocationStatus('Detecting location...')
+    setLocating(true)
+    setLocationStatus('Detecting current location...')
     try {
       const coordinates = await getCurrentCoordinates()
       setFormData((prev) => ({
         ...prev,
         latitude: String(coordinates.latitude),
         longitude: String(coordinates.longitude),
-        location: prev.location || 'Current location',
       }))
-      setLocationStatus('Location detected ✓')
-    } catch (err) {
-      console.warn('Geolocation unavailable, applying fallback coordinates:', err.message)
-      const fallbackLat = 12.6827
-      const fallbackLon = 77.7158
+      setLocationStatus('Location detected. Looking up the street address...')
+      let address
+      try {
+        address = await getAddressFromCoordinates(coordinates)
+      } catch (error) {
+        setLocationStatus(`Coordinates detected, but address lookup failed: ${error.message} Enter the address manually.`)
+        return
+      }
       setFormData((prev) => ({
         ...prev,
-        latitude: String(fallbackLat),
-        longitude: String(fallbackLon),
-        location: prev.location || 'Bengaluru (Demo location)',
+        location: address,
       }))
-      setLocationStatus('Location detected ✓ (Fallback coordinates)')
+      setLocationStatus('Address found. Check or edit it below.')
+    } catch (error) {
+      setLocationStatus(error.message)
+    } finally {
+      setLocating(false)
     }
   }
 
@@ -103,7 +109,12 @@ export default function ReportProblem() {
     }
 
     if (!formData.latitude.trim() || !formData.longitude.trim()) {
-      setLocationStatus('Use current location or enter both coordinates before submitting.')
+      setLocationStatus('Use current location before submitting so nearby providers can be matched.')
+      return
+    }
+
+    if (!formData.location.trim()) {
+      setLocationStatus('Enter or confirm the full address before submitting.')
       return
     }
 
@@ -258,13 +269,12 @@ export default function ReportProblem() {
 
           <div className="field-group">
             <label>Location</label>
-            <button type="button" className="secondary-btn" onClick={handleUseCurrentLocation}><MapPinned size={16} /> 📍 Use My Current Location</button>
+            <button type="button" className="secondary-btn" onClick={handleUseCurrentLocation} disabled={locating}>
+              <MapPinned size={16} /> {locating ? 'Finding location...' : '📍 Use My Current Location'}
+            </button>
             {locationStatus ? <p className="field-hint">{locationStatus}</p> : null}
-            <div className="coords-grid">
-              <input value={formData.latitude} onChange={(e) => setFormData({ ...formData, latitude: e.target.value })} placeholder="Latitude" />
-              <input value={formData.longitude} onChange={(e) => setFormData({ ...formData, longitude: e.target.value })} placeholder="Longitude" />
-            </div>
-            <input value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="Address, if available" />
+            <input value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="House / flat, street, area, city, pincode" aria-label="Full address" />
+            <p className="field-hint">Address lookup shares your coordinates with <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
           </div>
 
           <div className="inline-actions">

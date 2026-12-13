@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#75b9ed"/>
+      <stop offset=".48" stop-color="#4fadd2"/>
+      <stop offset=".82" stop-color="#b2e8f4"/>
+      <stop offset="1" stop-color="#397aab"/>
+    </linearGradient>
+    <linearGradient id="tower" x2="1" y2="1">
+      <stop stop-color="#e0fbff" stop-opacity=".82"/>
+      <stop offset=".55" stop-color="#61b9e0" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#246498" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="towerBright" x2="0" y2="1">
+      <stop stop-color="#f2ffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#42a9d2" stop-opacity=".42"/>
+    </linearGradient>
+    <radialGradient id="horizon">
+      <stop stop-color="#d0f7ff" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#d0f7ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="windows" width="38" height="42" patternUnits="userSpaceOnUse">
+      <path d="M7 8h17v24H7z" fill="#b3f7e9" fill-opacity=".26"/>
+      <path d="M7 8h17" stroke="#d7fff7" stroke-opacity=".22"/>
+    </pattern>
+    <pattern id="windowsSmall" width="28" height="34" patternUnits="userSpaceOnUse">
+      <path d="M5 6h12v19H5z" fill="#b3f7e9" fill-opacity=".2"/>
+    </pattern>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <ellipse cx="820" cy="610" rx="720" ry="250" fill="url(#horizon)" filter="url(#soft)"/>
+  <circle cx="1280" cy="170" r="118" fill="#e2f8ff" fill-opacity=".28"/>
+  <circle cx="1280" cy="170" r="72" fill="#ffffff" fill-opacity=".22"/>
+
+  <g fill="#071a2a" fill-opacity=".8">
+    <path d="M0 520h160v480H0zM178 425h170v575H178zM366 570h158v430H366z"/>
+    <path d="M1065 505h165v495h-165zM1255 380h172v620h-172zM1450 520h150v480h-150z"/>
+  </g>
+  <g>
+    <path d="M525 100h245l33 900H488z" fill="url(#tower)"/>
+    <path d="M525 100h245l33 900H488z" fill="url(#windows)" opacity=".8"/>
+    <path d="M550 100h18v900h-18zM733 100h12v900h-12z" fill="#e5fbff" fill-opacity=".68"/>
+    <path d="M837 270h190l39 730H812z" fill="url(#towerBright)"/>
+    <path d="M837 270h190l39 730H812z" fill="url(#windowsSmall)" opacity=".8"/>
+    <path d="M872 270h12v730h-12zM1000 270h10v730h-10z" fill="#e5fbff" fill-opacity=".68"/>
+    <path d="M785 270h310" stroke="#e1faff" stroke-opacity=".82" stroke-width="8"/>
+    <path d="M610 78h75l30 22H580z" fill="#effcff" fill-opacity=".9"/>
+  </g>
+
+  <path d="M0 850c300-95 510-55 770-20s520 44 830-60v230H0z" fill="#071a2a" fill-opacity=".7"/>
+  <path d="M0 900c310-62 500-22 780 8s530 15 820-38" fill="none" stroke="#71e2f2" stroke-opacity=".48" stroke-width="2"/>
+
+  <g fill="none" stroke="#95f2ff" stroke-opacity=".6" stroke-width="2">
+    <path d="M170 300h135v102h130M1060 230h132v112h140M320 690h158v-95h95M1030 670h118v-96h130"/>
+    <path d="M280 300v-62h90M1192 230v-60h92M478 595v-68h80M1148 574v-63h80"/>
+  </g>
+  <g fill="#d5fbff" fill-opacity=".98">
+    <circle cx="170" cy="300" r="5"/><circle cx="435" cy="402" r="5"/>
+    <circle cx="1060" cy="230" r="5"/><circle cx="1332" cy="342" r="5"/>
+    <circle cx="320" cy="690" r="5"/><circle cx="573" cy="595" r="5"/>
+    <circle cx="1030" cy="670" r="5"/><circle cx="1278" cy="574" r="5"/>
+  </g>
+  <rect width="1600" height="1000" fill="#061525" fill-opacity=".035"/>
+</svg>
